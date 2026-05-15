@@ -36,4 +36,14 @@
   } @else {
     <p>No hay nombre guardado todavia.</p>
   }
+
+  @if (pendingFilter()) {
+    <article class="card">
+      <h2>Filtro guardado</h2>
+      <p>Status: {{ pendingFilter()?.status }}</p>
+      <p>Prioridad: {{ pendingFilter()?.priority }}</p>
+    </article>
+  } @else {
+    <p>No hay filtro guardado.</p>
+  }
 </section>

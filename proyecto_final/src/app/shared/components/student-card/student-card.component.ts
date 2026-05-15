@@ -24,8 +24,15 @@ export class StudentCardComponent {
    */
   readonly student = input.required<StudentView>();
   readonly selected = output<StudentView>();
+  readonly removeRequested = output<StudentView>(); //JJNF
 
   selectStudent(): void {
     this.selected.emit(this.student());
   }
+
+  //JJNF
+  removeStudent(): void {
+    this.removeRequested.emit(this.student());
+  }
+  //JJNF
 }

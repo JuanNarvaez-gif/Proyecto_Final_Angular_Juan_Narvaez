@@ -27,7 +27,10 @@ export class ComponentsDemoPage {
    * - El hijo solo debe emitir eventos.
    * - El padre debe decidir que hacer con la lista.
    */
-  readonly students: StudentView[] = [
+  
+  //readonly students: StudentView[] = [ jjnf
+  message = '';
+  students: StudentView[] = [  
     {
       id: 1,
       fullName: 'Ana Mora',
@@ -39,7 +42,7 @@ export class ComponentsDemoPage {
       id: 2,
       fullName: 'Luis Vega',
       email: 'luis.vega@example.com',
-      active: true,
+      active: false,
       activeLabel: 'Activo',
     },
   ];
@@ -47,6 +50,29 @@ export class ComponentsDemoPage {
   selectedStudent: StudentView | null = null;
 
   onStudentSelected(student: StudentView): void {
+    this.message = ''; //JJNF
     this.selectedStudent = student;
   }
+
+  //JJNF
+removeStudent(student: StudentView): void {
+
+  if (student.active) {
+    this.message =
+      'No se puede eliminar un estudiante activo';
+
+    return;
+  }
+
+  this.students = this.students.filter(
+    currentStudent =>
+      currentStudent.id !== student.id
+  );
+
+ this.selectedStudent = null;
+
+  this.message =
+    `${student.fullName} fue eliminado`;
+}
+  //JJNF
 }

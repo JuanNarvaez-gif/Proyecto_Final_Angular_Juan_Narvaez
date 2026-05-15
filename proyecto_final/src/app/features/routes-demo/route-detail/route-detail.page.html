@@ -12,6 +12,28 @@
 -->
 <article class="card">
   <h2>Detalle de ruta</h2>
-  <p>Parametro recibido: {{ routeId() }}</p>
+
+  @if (!taskIdIsValid) {
+    <p>Id no valido. Debe ser un numero entero mayor a 0.</p>
+  } @else {
+    <p>Parametro recibido: {{ routeId() }}</p>
+
+    <ng-container *ngIf="task$ | async as task; else loading">
+      @if (task) {
+        <p>Titulo: {{ task.title }}</p>
+        <p>Estado: {{ task.statusLabel }}</p>
+        <p>Prioridad: {{ task.priorityLabel }}</p>
+        <p>Fecha de vencimiento: {{ task.dueDateLabel }}</p>
+        <p>Estudiante: {{ task.studentLabel }}</p>
+      } @else {
+        <p>No encontrado.</p>
+      }
+    </ng-container>
+
+    <ng-template #loading>
+      <p>Cargando tarea...</p>
+    </ng-template>
+  }
+
   <a routerLink="/rutas">Volver</a>
 </article>

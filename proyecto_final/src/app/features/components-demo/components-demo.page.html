@@ -21,9 +21,18 @@
       <app-student-card
         [student]="student"
         (selected)="onStudentSelected($event)"
+        (removeRequested)="removeStudent($event)"
       />
     }
   </div>
+
+   <!-- ini jjnf -->
+  @if (message) {
+    <article class="card">
+      <p>{{ message }}</p>
+    </article>
+  }
+  <!-- fin jjnf -->
 
   @if (selectedStudent) {
     <article class="card">

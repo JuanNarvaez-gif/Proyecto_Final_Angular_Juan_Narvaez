@@ -8,6 +8,10 @@ import {
   Validators,
 } from '@angular/forms';
 import { TaskDraftStorageService } from '../../services/task-draft-storage.service';
+// ini jjnf
+import { AcademicApiService } from '../../services/academic-api.service';
+import { CreateTaskPayload } from '../../models/task.model';
+// fin jjnf
 
 interface TaskForm {
   title: FormControl<string>;
@@ -45,20 +49,25 @@ export class FormsPage {
    * - El payload debe respetar los nombres del backend: student_id y due_date.
    */
   private readonly draftStorage = inject(TaskDraftStorageService);
+  // ini jjnf
+  private readonly academicApi = inject(AcademicApiService);
+  // fin jjnf
   private readonly draft = this.draftStorage.loadDraft();
 
   readonly taskForm = new FormGroup<TaskForm>({
     title: new FormControl(this.draft.title, {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, Validators.minLength(3)], //JJNF
     }),
     description: new FormControl(this.draft.description, {
       nonNullable: true,
     }),
-    priority: new FormControl('medium', {
+    // ini jjnf
+    priority: new FormControl(this.draft.priority ?? 'medium', {
       nonNullable: true,
       validators: [Validators.required],
     }),
+    // fin jjnf
     subtasks: new FormArray<FormControl<string>>([
       new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     ]),
@@ -79,10 +88,13 @@ export class FormsPage {
   }
 
   saveDraft(): void {
+    // ini jjnf
     this.draftStorage.saveDraft({
       title: this.taskForm.controls.title.value,
       description: this.taskForm.controls.description.value,
+      priority: this.taskForm.controls.priority.value,
     });
+    // fin jjnf
   }
 
   submit(): void {
@@ -104,6 +116,45 @@ export class FormsPage {
      * 4. Llamar al servicio.
      * 5. Manejar next y error en subscribe.
      */
+  const value = this.taskForm.getRawValue();
+
+  const payload: CreateTaskPayload = {
+    title: value.title,
+    description: value.description || null,
+    priority: value.priority,
+    status: 'pending',
+  student_id: null,
+  due_date: null,
+  };
+
+  console.log('Payload enviado:', payload);
+  this.academicApi.createTask(payload).subscribe({
+    next: (task) => {
+      console.log('Tarea creada:', task);
+
+      alert('Tarea creada correctamente');
+
+      // ini jjnf
+      this.draftStorage.clearDraft();
+      // fin jjnf
+
+      this.taskForm.reset({
+        title: '',
+        description: '',
+        priority: 'medium',
+      });
+
+      this.subtasks.clear();
+
+      this.addSubtask();
+    },
+
+    error: (error) => {
+      console.error('Error creando tarea:', error);
+
+      alert('Ocurrio un error al crear la tarea');
+    },
+  });
     console.log('Formulario valido:', this.taskForm.getRawValue());
   }
 }

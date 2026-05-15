@@ -22,4 +22,15 @@ export class HomePage {
     'Formularios reactivos',
     'Local Storage',
   ];
+  
+  //jjnf
+  readonly studentName = 'Juan Narvaez';
+
+  readonly course = 'Angular y Backend REST';
+
+  readonly projectDescription =
+    'SPA academica desarrollada con Angular moderno conectada a un backend REST con PostgreSQL.';
+  //jjnf
+
+  
 }

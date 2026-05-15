@@ -22,7 +22,14 @@
   <article class="card">
     <h2>JSON de ejemplo</h2>
     <pre>{{ exampleJson | json }}</pre>
+    <button type="button" (click)="createExampleTask()">Crear tarea demo</button>
   </article>
+
+  @if (errorMessage()) {
+    <article class="card error">
+      <p>{{ errorMessage() }}</p>
+    </article>
+  }
 
   <h2>Categories desde API</h2>
   @if (categories$ | async; as categories) {
@@ -44,12 +51,6 @@
           <p>{{ product.priceLabel }}</p>
           <p>{{ product.stockLabel }}</p>
           <p>{{ product.categoryName }}</p>
-          <!--
-            TODO estudiante:
-            Si ves "TODO: calcular stock" o "TODO: mapear categoria",
-            el problema NO esta en este HTML.
-            Debes resolverlo en mapProductApiToView().
-          -->
         </article>
       }
     </div>
@@ -59,11 +60,7 @@
   @if (tasks$ | async; as tasks) {
     <ul>
       @for (task of tasks; track task.id) {
-        <li>{{ task.title }} - {{ task.statusLabel }} - {{ task.studentLabel }}</li>
-        <!--
-          TODO estudiante:
-          Agrega task.dueDateLabel cuando completes el mapper de fecha.
-        -->
+        <li>{{ task.title }} - {{ task.statusLabel }} - {{ task.studentLabel }} -  {{ task.dueDateLabel }}</li>
       }
     </ul>
   }

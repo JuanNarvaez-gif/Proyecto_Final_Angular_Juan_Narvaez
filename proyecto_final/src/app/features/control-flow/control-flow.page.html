@@ -25,6 +25,14 @@
     <button type="button" (click)="setState('ready')">Ready</button>
   </div>
 
+  <!-- ini jjnf -->
+  <div class="actions">
+    <button type="button" (click)="setStatusFilter('all')" >Todas</button>
+    <button type="button" (click)="setStatusFilter('pending')">Pendientes</button>
+    <button type="button" (click)="setStatusFilter('done')">Terminadas</button>
+  </div>
+  <!-- fin jjnf -->
+
   @if (state() === 'loading') {
     <p>Cargando datos...</p>
   } @else if (state() === 'empty') {
@@ -32,8 +40,15 @@
   } @else if (state() === 'error') {
     <p class="error">Ocurrio un error simulado.</p>
   } @else {
+     <!-- ini jjnf -->
+    @if (filteredTasks().length === 0) {
+
+      <p>No existen tareas con ese filtro.</p>
+
+    } @else {
+    <!-- fin jjnf -->
     <div class="grid">
-      @for (task of tasks(); track task.id) {
+      @for (task of filteredTasks(); track task.id) {
         <article class="card">
           <h2>{{ task.title }}</h2>
           <p>{{ task.summary }}</p>
@@ -42,5 +57,6 @@
         </article>
       }
     </div>
+   }
   }
 </section>

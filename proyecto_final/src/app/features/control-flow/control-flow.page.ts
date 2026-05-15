@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed } from '@angular/core';
 import { TaskView } from '../../models/task.model';
 
 type DemoState = 'loading' | 'empty' | 'error' | 'ready';
@@ -32,6 +32,10 @@ export class ControlFlowPage {
    */
   readonly state = signal<DemoState>('ready');
 
+  // ini jjnf
+readonly selectedStatus = signal<'all' | 'pending' | 'done'>('all');
+// fin jjnf
+
   readonly tasks = signal<TaskView[]>([
     {
       id: 1,
@@ -55,7 +59,32 @@ export class ControlFlowPage {
     },
   ]);
 
+    // ini jjnf
+readonly filteredTasks = computed(() => {
+
+  const status = this.selectedStatus();
+
+  if (status === 'all') {
+    return this.tasks();
+  }
+
+  return this.tasks().filter(
+    task => task.status === status
+  );
+});
+// fin jjnf
+
   setState(state: DemoState): void {
     this.state.set(state);
   }
+
+// ini jjnf
+setStatusFilter(
+  status: 'all' | 'pending' | 'done'
+): void {
+  this.state.set('ready');
+
+  this.selectedStatus.set(status);
+}
+// fin jjnf
 }

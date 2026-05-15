@@ -57,7 +57,14 @@ export function mapProductApiToView(product: ProductApi): ProductView {
      *
      * Ahora se deja un texto temporal para que la pantalla compile.
      */
-    stockLabel: 'TODO: calcular stock',
+    // ini jjnf
+    stockLabel:
+      product.stock === 0
+        ? 'Sin stock'
+        : product.stock < 5
+        ? `${product.stock} unidades - Quedan pocas unidades`
+        : `${product.stock} unidades`,
+    // fin jjnf
     /*
      * TODO estudiante:
      * Reemplaza este texto por product.category_name.
@@ -66,7 +73,9 @@ export function mapProductApiToView(product: ProductApi): ProductView {
      * Criterio de aceptacion:
      * - En la pagina Servicios HTTP ya no debe aparecer "TODO: mapear categoria".
      */
-    categoryName: 'TODO: mapear categoria',
+    // ini jjnf
+    categoryName: product.category_name,
+    // fin jjnf
   };
 }
 
@@ -78,7 +87,9 @@ export function mapStudentApiToView(student: StudentApi): StudentView {
      * Prueba cambiar el orden a "Apellido, Nombre".
      * Tambien puedes normalizar espacios si el backend enviara valores con espacios extra.
      */
-    fullName: `${student.first_name} ${student.last_name}`,
+    // ini jjnf
+    fullName: `${student.last_name}, ${student.first_name}`,
+    // fin jjnf
     email: student.email,
     active: student.active,
     activeLabel: student.active ? 'Activo' : 'Inactivo',
@@ -105,7 +116,14 @@ export function mapTaskApiToView(task: TaskApi): TaskView {
      *
      * Ahora se deja parcialmente resuelto para que la app compile.
      */
-    dueDateLabel: task.due_date ? 'TODO: formatear fecha' : 'Sin fecha',
+
+    // ini jjnf
+        //dueDateLabel: task.due_date ? 'TODO: formatear fecha' : 'Sin fecha',
+    dueDateLabel: task.due_date
+      ? new Date(task.due_date)
+          .toLocaleDateString('es-EC')
+      : 'Sin fecha',
+    // fin jjnf
   };
 }
 
@@ -130,9 +148,9 @@ export function mapTaskPriorityToLabel(priority: TaskPriority): string {
    * - No se debe cambiar el union type TaskPriority.
    */
   const labels: Record<TaskPriority, string> = {
-    low: 'Baja',
-    medium: 'Media',
-    high: 'Alta',
+    low: 'Baja - prioridad baja',
+    medium: 'Media - prioridad normal',
+    high: 'Alta - resolver primero',
   };
 
   return labels[priority];

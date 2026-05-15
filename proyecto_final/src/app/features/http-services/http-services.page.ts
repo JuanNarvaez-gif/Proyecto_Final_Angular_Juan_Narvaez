@@ -1,10 +1,10 @@
 import { AsyncPipe, JsonPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component, inject, signal } from '@angular/core';
+import { catchError, Observable, of, tap } from 'rxjs';
 import { AcademicApiService } from '../../services/academic-api.service';
 import { CategoryView } from '../../models/category.model';
+import { CreateTaskPayload, TaskView } from '../../models/task.model';
 import { ProductView } from '../../models/product.model';
-import { TaskView } from '../../models/task.model';
 
 @Component({
   selector: 'app-http-services-page',
@@ -36,13 +36,59 @@ export class HttpServicesPage {
    */
   private readonly academicApi = inject(AcademicApiService);
 
-  readonly categories$: Observable<CategoryView[]> = this.academicApi.getCategories();
-  readonly products$: Observable<ProductView[]> = this.academicApi.getProducts();
-  readonly tasks$: Observable<TaskView[]> = this.academicApi.getTasks();
+  readonly errorMessage = signal<string | null>(null);
+
+  readonly categories$: Observable<CategoryView[]> = this.academicApi.getCategories().pipe(
+    tap(() => this.errorMessage.set(null)),
+    catchError((error) => {
+      console.error('Error cargando categories', error);
+      this.errorMessage.set('No se pudieron cargar las categorias.');
+      return of([]);
+    }),
+  );
+
+  readonly products$: Observable<ProductView[]> = this.academicApi.getProducts().pipe(
+    tap(() => this.errorMessage.set(null)),
+    catchError((error) => {
+      console.error('Error cargando products', error);
+      this.errorMessage.set('No se pudieron cargar los productos.');
+      return of([]);
+    }),
+  );
+
+  readonly tasks$: Observable<TaskView[]> = this.academicApi.getTasks().pipe(
+    tap(() => this.errorMessage.set(null)),
+    catchError((error) => {
+      console.error('Error cargando tasks', error);
+      this.errorMessage.set('No se pudieron cargar las tareas.');
+      return of([]);
+    }),
+  );
 
   readonly exampleJson = {
     endpoint: '/api/tasks',
     method: 'GET',
     topic: 'json',
   };
+
+  createExampleTask(): void {
+    const payload: CreateTaskPayload = {
+      title: 'Tarea desde Servicios HTTP',
+      description: 'Creada desde la pagina de Servicios HTTP',
+      status: 'pending',
+      priority: 'medium',
+      student_id: null,
+      due_date: null,
+    };
+
+    this.academicApi.createTask(payload).subscribe({
+      next: (task) => {
+        alert(`Tarea creada: ${task.title}`);
+      },
+      error: (error) => {
+        console.error('Error creando tarea', error);
+        alert('No se pudo crear la tarea.');
+      },
+    });
+  }
 }

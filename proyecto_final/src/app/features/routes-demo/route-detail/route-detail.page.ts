@@ -1,34 +1,28 @@
+import { AsyncPipe, NgIf } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
+import { AcademicApiService } from '../../../services/academic-api.service';
+import { TaskView } from '../../../models/task.model';
 
 @Component({
   selector: 'app-route-detail-page',
-  imports: [RouterLink],
+  imports: [NgIf, AsyncPipe, RouterLink],
   templateUrl: './route-detail.page.html',
 })
 export class RouteDetailPage {
-  /*
-   * Objetivo del ejercicio:
-   * Leer parametros de ruta.
-   *
-   * Que debe completar el estudiante:
-   * Actividad 1:
-   * - Convertir routeId a numero y validar que sea un entero positivo.
-   *
-   * Actividad 2:
-   * - Crear en AcademicApiService un metodo getTaskById(id).
-   *
-   * Actividad 3:
-   * - Usar ese metodo para consultar un detalle real al backend.
-   *
-   * Pista:
-   * ActivatedRoute permite acceder a snapshot.paramMap o params como Observable.
-   *
-   * Criterio de aceptacion:
-   * - Si id no es valido, la pantalla debe mostrar un mensaje.
-   * - Si el backend responde 404, se debe mostrar "No encontrado".
-   */
   private readonly route = inject(ActivatedRoute);
+  private readonly academicApi = inject(AcademicApiService);
 
   readonly routeId = computed(() => this.route.snapshot.paramMap.get('id') ?? 'sin-id');
+
+  // ini jjnf
+  readonly taskId = Number(this.route.snapshot.paramMap.get('id'));
+  readonly taskIdIsValid = Number.isInteger(this.taskId) && this.taskId > 0;
+
+  readonly task$ =
+    this.taskIdIsValid
+      ? this.academicApi.getTaskById(this.taskId).pipe(catchError(() => of(null)))
+      : of(null);
+  // fin jjnf
 }
